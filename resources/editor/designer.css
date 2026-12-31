@@ -1,0 +1,756 @@
+/*
+ * Produkt-Designer: Grundgestaltung. Farben und Radien über Variablen anpassbar,
+ * z. B. im Shop-Theme: .mpd { --mpd-accent: #1d1d1b; }
+ *
+ * Aufbau: Werkzeugleiste, Band auf der Werkbank, darunter „Hinzufügen“ und
+ * „Elemente“ (mit dem ausgewählten Element) nebeneinander.
+ */
+.mpd {
+    --mpd-accent: #1d4ed8;
+    --mpd-accent-contrast: #ffffff;
+    --mpd-border: #d1d5db;
+    --mpd-muted: #4b5563;
+    --mpd-surface: #f9fafb;
+    --mpd-danger: #b91c1c;
+    --mpd-danger-bg: #fef2f2;
+    --mpd-danger-line: #fecaca;
+    --mpd-field: #ffffff;
+    --mpd-warning: #713f12;
+    --mpd-warning-bg: #fef9c3;
+    --mpd-radius: 0.5rem;
+    --mpd-tint: color-mix(in srgb, var(--mpd-accent) 10%, transparent);
+    --mpd-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    container-type: inline-size;
+}
+
+.mpd [hidden] {
+    display: none !important;
+}
+
+.mpd-glyph {
+    width: 1.125rem;
+    height: 1.125rem;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* ---------- Werkzeugleiste ---------- */
+
+.mpd-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.mpd-bar__group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.mpd-bar__group--end {
+    margin-left: auto;
+}
+
+.mpd-segmented,
+.mpd-iconset {
+    display: inline-flex;
+    flex-wrap: wrap;
+    max-width: 100%;
+    gap: 0.125rem;
+    padding: 0.1875rem;
+    border: 1px solid var(--mpd-border);
+    border-radius: calc(var(--mpd-radius) + 0.1875rem);
+    background: var(--mpd-field);
+}
+
+.mpd-segment,
+.mpd-icon {
+    border: 0;
+    border-radius: var(--mpd-radius);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.875rem;
+    min-height: 2.25rem;
+    cursor: pointer;
+}
+
+.mpd-segment {
+    padding: 0.375rem 0.875rem;
+    white-space: nowrap;
+}
+
+.mpd-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    padding: 0;
+}
+
+.mpd-segment:hover,
+.mpd-icon:hover:not(:disabled) {
+    background: var(--mpd-tint);
+}
+
+.mpd-segment[aria-pressed="true"],
+.mpd-toggle[aria-pressed="true"],
+.mpd-toggle[aria-pressed="true"]:hover:not(:disabled) {
+    background: var(--mpd-accent);
+    color: var(--mpd-accent-contrast);
+}
+
+.mpd-icon:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+/* Speicherstatus als ruhige Marke mit Punkt */
+.mpd-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+    color: var(--mpd-muted);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.mpd-status:empty {
+    display: none;
+}
+
+.mpd-status::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: var(--mpd-border);
+}
+
+.mpd-status[data-state="saved"]::before {
+    background: #16a34a;
+}
+
+.mpd-status[data-state="saving"]::before {
+    background: var(--mpd-accent);
+}
+
+/* ---------- Werkbank mit Band ---------- */
+
+.mpd-stage {
+    display: grid;
+    gap: 0.75rem;
+    justify-items: center;
+    padding: clamp(1.25rem, 4vw, 2.75rem) clamp(0.75rem, 3vw, 2rem) 0.875rem;
+    border: 1px solid var(--mpd-border);
+    border-radius: calc(var(--mpd-radius) * 1.5);
+    background:
+        radial-gradient(circle, color-mix(in srgb, var(--mpd-muted) 22%, transparent) 1px, transparent 1.5px) 0 0 / 18px 18px,
+        var(--mpd-surface);
+}
+
+.mpd-scroller {
+    width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-color: var(--mpd-border) transparent;
+    scrollbar-width: thin;
+}
+
+.mpd--zoomed .mpd-scroller {
+    padding-bottom: 0.5rem;
+}
+
+.mpd-canvas {
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    outline: none;
+    filter: drop-shadow(0 10px 14px rgb(0 0 0 / 0.14)) drop-shadow(0 2px 3px rgb(0 0 0 / 0.1));
+}
+
+.mpd-canvas:focus-visible {
+    outline: 2px solid var(--mpd-accent);
+    outline-offset: 6px;
+    border-radius: 2px;
+}
+
+.mpd-empty {
+    margin: 0;
+    color: var(--mpd-muted);
+    font-size: 0.9375rem;
+    text-align: center;
+    text-wrap: balance;
+}
+
+.mpd-caption {
+    margin: 0;
+    color: var(--mpd-muted);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+}
+
+/* Gleiche Laufweiten wie in den Druckdaten. */
+.mpd-text text {
+    font-kerning: none;
+    font-feature-settings: "kern" 0, "liga" 0, "clig" 0;
+    font-variant-ligatures: none;
+    white-space: pre;
+}
+
+.mpd-element {
+    cursor: move;
+}
+
+.mpd-hit {
+    fill: transparent;
+}
+
+.mpd-outline {
+    fill: none;
+    stroke: color-mix(in srgb, var(--mpd-muted) 45%, transparent);
+    stroke-width: 0.15;
+    pointer-events: none;
+}
+
+.mpd-safe {
+    fill: none;
+    stroke: var(--mpd-muted);
+    stroke-width: 0.1;
+    stroke-dasharray: 0.6 0.6;
+    pointer-events: none;
+}
+
+.mpd-frame {
+    fill: none;
+    stroke: var(--mpd-accent);
+    pointer-events: none;
+}
+
+.mpd-handle {
+    fill: var(--mpd-field);
+    stroke: var(--mpd-accent);
+}
+
+.mpd-handle--resize {
+    cursor: nwse-resize;
+}
+
+.mpd-handle--rotate {
+    cursor: grab;
+}
+
+/* ---------- Arbeitsbereich unter dem Band ---------- */
+
+.mpd-workspace {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+}
+
+@container (min-width: 44rem) {
+    .mpd-workspace {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    }
+}
+
+.mpd-panel {
+    display: grid;
+    gap: 0.875rem;
+    padding: 1.125rem;
+    border: 1px solid var(--mpd-border);
+    border-radius: calc(var(--mpd-radius) * 1.5);
+    background: var(--mpd-field);
+    min-width: 0;
+}
+
+.mpd-heading {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.mpd-subheading {
+    margin: 0.375rem 0 -0.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+/* Kacheln: Text, Logo */
+.mpd-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+    gap: 0.625rem;
+}
+
+.mpd-tile {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 0.5rem;
+    min-height: 5.75rem;
+    padding: 0.875rem;
+    border: 1px solid var(--mpd-border);
+    border-radius: var(--mpd-radius);
+    background: var(--mpd-surface);
+    color: inherit;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+}
+
+.mpd-tile .mpd-glyph {
+    width: 1.5rem;
+    height: 1.5rem;
+    color: var(--mpd-accent);
+}
+
+.mpd-tile--drop {
+    border-style: dashed;
+}
+
+.mpd-tile:hover,
+.mpd-tile.is-over {
+    border-color: var(--mpd-accent);
+    background: var(--mpd-tint);
+}
+
+.mpd-tile.is-over {
+    border-style: solid;
+}
+
+.mpd-tile.is-disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background: var(--mpd-surface);
+    border-color: var(--mpd-border);
+}
+
+.mpd-tile:focus-visible,
+.mpd-tile:has(.mpd-file:focus-visible) {
+    outline: 2px solid var(--mpd-accent);
+    outline-offset: 2px;
+}
+
+/* Dateifeld unsichtbar, aber per Tastatur erreichbar */
+.mpd-file {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.mpd-upload {
+    display: grid;
+    gap: 0.375rem;
+}
+
+.mpd-check {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+
+.mpd-check input {
+    margin-top: 0.2rem;
+    accent-color: var(--mpd-accent);
+}
+
+.mpd-symbols {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr));
+    gap: 0.4rem;
+}
+
+.mpd-symbol {
+    aspect-ratio: 1;
+    border: 1px solid var(--mpd-border);
+    border-radius: var(--mpd-radius);
+    background: var(--mpd-surface);
+    color: inherit;
+    padding: 0.5rem;
+    cursor: pointer;
+}
+
+.mpd-symbol:hover {
+    border-color: var(--mpd-accent);
+    background: var(--mpd-tint);
+}
+
+.mpd-symbol svg {
+    width: 100%;
+    height: 100%;
+}
+
+/* Farben */
+.mpd-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.mpd-swatch {
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 1px solid color-mix(in srgb, var(--mpd-muted) 35%, transparent);
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.mpd-swatch:hover {
+    transform: scale(1.06);
+}
+
+.mpd-swatch[aria-checked="true"] {
+    box-shadow: 0 0 0 2px var(--mpd-field), 0 0 0 4px var(--mpd-accent);
+}
+
+.mpd-color {
+    width: 2.75rem;
+    height: 2.25rem;
+    padding: 0.125rem;
+    border: 1px solid var(--mpd-border);
+    border-radius: var(--mpd-radius);
+    background: var(--mpd-field);
+    cursor: pointer;
+}
+
+/* Elemente */
+.mpd-layers {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.25rem;
+}
+
+.mpd-layer {
+    display: flex;
+    gap: 0.625rem;
+    align-items: center;
+    width: 100%;
+    min-height: 2.5rem;
+    padding: 0.375rem 0.625rem;
+    border: 1px solid transparent;
+    border-radius: var(--mpd-radius);
+    background: var(--mpd-surface);
+    color: inherit;
+    font: inherit;
+    font-size: 0.875rem;
+    text-align: left;
+    cursor: pointer;
+}
+
+.mpd-layer span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mpd-layer .mpd-glyph {
+    color: var(--mpd-muted);
+}
+
+.mpd-layer:hover {
+    border-color: var(--mpd-border);
+}
+
+.mpd-layer[aria-pressed="true"] {
+    border-color: var(--mpd-accent);
+    background: var(--mpd-tint);
+}
+
+.mpd-layer[aria-pressed="true"] .mpd-glyph {
+    color: var(--mpd-accent);
+}
+
+/* Ausgewähltes Element */
+.mpd-properties {
+    display: grid;
+    gap: 0.875rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--mpd-border);
+}
+
+.mpd-properties__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.mpd-properties__head .mpd-subheading {
+    margin: 0;
+}
+
+.mpd-field {
+    display: grid;
+    gap: 0.375rem;
+    font-size: 0.875rem;
+}
+
+.mpd-field > span:first-child,
+.mpd-field > label:first-child {
+    font-weight: 500;
+}
+
+.mpd-field > .mpd-iconset,
+.mpd-field > .mpd-segmented {
+    justify-self: start;
+}
+
+.mpd-inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.mpd-inline > .mpd-select,
+.mpd-inline > .mpd-range {
+    flex: 1;
+    min-width: 0;
+}
+
+.mpd-input,
+.mpd-select {
+    width: 100%;
+    min-height: 2.5rem;
+    padding: 0.45rem 0.625rem;
+    border: 1px solid var(--mpd-border);
+    border-radius: var(--mpd-radius);
+    background: var(--mpd-field);
+    color: inherit;
+    font: inherit;
+}
+
+.mpd-input:focus,
+.mpd-select:focus {
+    border-color: var(--mpd-accent);
+    outline: 2px solid var(--mpd-tint);
+    outline-offset: 0;
+}
+
+textarea.mpd-input {
+    resize: vertical;
+    line-height: 1.4;
+}
+
+.mpd-input--short {
+    width: 5rem;
+    flex: none;
+    font-variant-numeric: tabular-nums;
+}
+
+.mpd-range {
+    accent-color: var(--mpd-accent);
+    height: 2.25rem;
+}
+
+.mpd-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.mpd-button {
+    display: inline-flex;
+    gap: 0.4rem;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0.45rem 0.875rem;
+    border: 1px solid var(--mpd-border);
+    border-radius: var(--mpd-radius);
+    background: var(--mpd-field);
+    color: inherit;
+    font: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+
+.mpd-button:hover {
+    border-color: currentColor;
+}
+
+.mpd-button--danger {
+    color: var(--mpd-danger);
+}
+
+.mpd-button--danger:hover {
+    background: var(--mpd-danger-bg);
+}
+
+.mpd-link {
+    border: 0;
+    padding: 0.25rem 0;
+    background: none;
+    color: var(--mpd-accent);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.mpd-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* Gemeinsamer Fokus */
+.mpd-segment:focus-visible,
+.mpd-icon:focus-visible,
+.mpd-button:focus-visible,
+.mpd-layer:focus-visible,
+.mpd-link:focus-visible,
+.mpd-swatch:focus-visible,
+.mpd-symbol:focus-visible,
+.mpd-color:focus-visible,
+.mpd-range:focus-visible,
+.mpd-shortcuts summary:focus-visible {
+    outline: 2px solid var(--mpd-accent);
+    outline-offset: 2px;
+}
+
+/* ---------- Hinweise ---------- */
+
+.mpd-help {
+    margin: 0;
+    color: var(--mpd-muted);
+    font-size: 0.8125rem;
+}
+
+.mpd-help:empty {
+    display: none;
+}
+
+.mpd-help--error {
+    color: var(--mpd-danger);
+}
+
+.mpd-hint,
+.mpd-warning {
+    margin: 0;
+    padding: 0.625rem 0.875rem;
+    border-radius: var(--mpd-radius);
+    background: var(--mpd-warning-bg);
+    color: var(--mpd-warning);
+    font-size: 0.875rem;
+}
+
+.mpd-errors {
+    padding: 0.625rem 0.875rem;
+    border: 1px solid var(--mpd-danger-line);
+    border-radius: var(--mpd-radius);
+    background: var(--mpd-danger-bg);
+    color: var(--mpd-danger);
+    font-size: 0.875rem;
+}
+
+.mpd-errors ul {
+    margin: 0.25rem 0 0;
+    padding-left: 1.25rem;
+}
+
+/* Tastenkürzel */
+.mpd-shortcuts {
+    color: var(--mpd-muted);
+    font-size: 0.8125rem;
+}
+
+.mpd-shortcuts summary {
+    width: fit-content;
+    cursor: pointer;
+    border-radius: 2px;
+}
+
+.mpd-shortcuts dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.5rem 1rem;
+    align-items: center;
+    margin: 0.75rem 0 0;
+}
+
+.mpd-shortcuts dt,
+.mpd-shortcuts dd {
+    margin: 0;
+}
+
+.mpd-shortcuts kbd {
+    display: inline-block;
+    min-width: 1.5rem;
+    margin-right: 0.125rem;
+    padding: 0.0625rem 0.375rem;
+    border: 1px solid var(--mpd-border);
+    border-bottom-width: 2px;
+    border-radius: 0.3125rem;
+    background: var(--mpd-field);
+    color: inherit;
+    font: inherit;
+    font-size: 0.75rem;
+    text-align: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .mpd-segment,
+    .mpd-icon,
+    .mpd-tile,
+    .mpd-layer,
+    .mpd-symbol,
+    .mpd-button {
+        transition: background-color 0.18s var(--mpd-ease), border-color 0.18s var(--mpd-ease), color 0.18s var(--mpd-ease);
+    }
+
+    .mpd-swatch {
+        transition: transform 0.18s var(--mpd-ease), box-shadow 0.18s var(--mpd-ease);
+    }
+
+    .mpd-properties:not([hidden]) {
+        animation: mpd-reveal 0.32s var(--mpd-ease);
+    }
+
+    .mpd-status[data-state="saving"]::before {
+        animation: mpd-pulse 1s ease-in-out infinite alternate;
+    }
+}
+
+@keyframes mpd-reveal {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+}
+
+@keyframes mpd-pulse {
+    to {
+        opacity: 0.3;
+    }
+}
