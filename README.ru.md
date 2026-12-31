@@ -4,6 +4,10 @@
 
 Конструктор дизайна товаров для магазина MoonShine (`schilinskialexander/moonshine-shop`), MoonShine v5 / Laravel 13: перед заказом клиенты оформляют товары (например, браслеты с печатью) текстом, логотипами, цветами и символами.
 
+![moonshine-product-designer: Снимок экрана 1](https://raw.githubusercontent.com/SchilinskiAlexander/moonshine-product-designer/main/docs/images/product-designer.png)
+
+![moonshine-product-designer: Снимок экрана 2](https://raw.githubusercontent.com/SchilinskiAlexander/moonshine-product-designer/main/docs/images/product-designer-template.png)
+
 ## Возможности
 
 - **Шаблоны** (админ-панель, «Каталог» → «Конструктор дизайна»): размеры в мм (вылет под обрез, безопасный отступ, радиус углов), набор функций для каждого шаблона (текст, логотипы, основной цвет/фон, символы, обратная сторона), цветовая палитра или произвольный цвет, шрифты, максимальное количество логотипов, размер загружаемых файлов.

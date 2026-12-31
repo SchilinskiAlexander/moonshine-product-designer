@@ -4,6 +4,10 @@
 
 Produkt-Designer für den MoonShine-Shop (`schilinskialexander/moonshine-shop`), MoonShine v5 / Laravel 13: Kunden gestalten Produkte (z. B. bedruckte Armbänder) mit Text, Logos, Farben und Symbolen, bevor sie bestellen.
 
+![moonshine-product-designer: Bildschirmfoto 1](https://raw.githubusercontent.com/SchilinskiAlexander/moonshine-product-designer/main/docs/images/product-designer.png)
+
+![moonshine-product-designer: Bildschirmfoto 2](https://raw.githubusercontent.com/SchilinskiAlexander/moonshine-product-designer/main/docs/images/product-designer-template.png)
+
 ## Funktionen
 
 - **Vorlagen** (Admin, Katalog → Designer): Größen in mm (Beschnitt, Sicherheitsabstand, Eckenradius), freigegebene Funktionen je Vorlage (Text, Logos, Grundfarbe/Hintergrund, Symbole, Rückseite), Farbpalette oder freie Farbe, Schriften, höchstens Logos, Uploadgröße.
